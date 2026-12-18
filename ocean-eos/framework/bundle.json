@@ -1,0 +1,45 @@
+{
+  "name": "framework",
+  "subsystem": "framework",
+  "version": "0.8.0",
+  "summary": "业务框架层：ability / app+ctx / want / launcher / svc（C99 对外 API，不注册 SA）",
+  "layer": "framework",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": ["samgr", "event", "config", "base"],
+    "osal_caps": ["OSAL_CAP_BLOCKING"]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "FRAMEWORK_WANT_MAX": { "type": "int", "default": 8, "range": "1..32",
+                            "desc": "want 路由表容量" },
+    "FRAMEWORK_WANT_Q":   { "type": "int", "default": 4, "range": "0..16",
+                            "desc": "want 异步队列深度（0 = 不编 want_post）" },
+    "SVC_MAX":            { "type": "int", "default": 8, "range": "1..16",
+                            "desc": "svc 句柄缓存容量" }
+  },
+
+  "sources": ["src/*.c"],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 4,
+    "ram_kb": 2,
+    "threads": 1
+  },
+
+  "notes": [
+    "业务框架层不是新服务层：不注册 SA ID、不占 SAMGR 槽位、不进 EOS_SUBSYSTEMS",
+    "层纪律（check_deps L4）：只 include framework/include/*、foundation/include/* 公共头与 KAL 公共契约",
+    "framework/src 不暴露内部结构；对外句柄不透明",
+    "EOS_FRAMEWORK 跟随 apps（EOS_APP_DEMO）；关闭时整个 framework/ 不编"
+  ]
+}

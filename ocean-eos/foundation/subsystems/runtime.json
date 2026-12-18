@@ -1,0 +1,15 @@
+{
+  "set": "runtime",
+  "label": "基础运行服务子系统集",
+  "required": false,
+  "stage": 1,
+  "macro": "EOS_SUB_RUNTIME",
+  "rationale": "有 tick 依赖与内存状态，可裁；裁掉后应用可直接用 KAL 线程与信号量。与核心底座同属 SERVICE 阶段：log/config/event 几乎是所有后续服务的前置。",
+  "budget": { "flash_kb": 20, "ram_kb": 15 },
+  "members": [
+    { "symbol": "SA_ID_RUNTIME", "name": "runtime", "label": "运行支撑子系统", "desc": "定时器 / 看门狗（task.c 归 core-base：它是组件的硬前提）", "src": ["timer.c"] },
+    { "symbol": "SA_ID_LOGR",    "name": "log",     "label": "日志子系统",     "desc": "环形日志 / 故障转储",   "src": [] },
+    { "symbol": "SA_ID_CONFIG",  "name": "config",  "label": "配置子系统",     "desc": "参数读写 / 默认值 / 版本迁移", "src": ["config.c"] },
+    { "symbol": "SA_ID_EVENT",   "name": "event",   "label": "事件子系统",     "desc": "业务事件发布订阅",     "src": ["event_bus.c"] }
+  ]
+}

@@ -1,0 +1,19 @@
+# 组件选配清单（唯一开关）
+#
+# 未列出的组件 = 不参与构建。V0.4 起「选哪些组件」只有这一处真值：
+#   CMake 读本文件（或 -DEOS_COMPONENTS_FILE 指定的另一份清单）→ 交给
+#   tools/resolve_components.py 算依赖闭包 → 生成 components.cmake 供构建消费。
+#   原来的 -DEOS_COMPONENTS 缓存变量在 V0.4 W2 已删除，避免两套开关各说各话。
+#
+# 本文件 = 产品全量（6 个组件），与 V0.3 的“glob 全收”行为一致。
+# 裁剪请另开清单（见 config/components-min.yaml），不要改这一份。
+
+target: product
+
+components:
+  net:   {}
+  fs:    {}
+  kv:    { KV_MAX_ENTRIES: 16, KV_VAL_MAX: 32 }
+  log:   { LOG_RING_DEPTH: 32, LOG_MSG_MAX: 120 }
+  proto: { PROTO_FRAME_MAX_PAYLOAD: 64 }
+  ota:   {}

@@ -1,0 +1,153 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "native",
+      "displayName": "native (Linux, pthread)",
+      "description": "PC 上跑逻辑层与 mock 驱动，不需要板子",
+      "inherits": "base",
+      "cacheVariables": {
+        "OS_TARGET": "native",
+        "BOARD": "host"
+      }
+    },
+    {
+      "name": "native-asan",
+      "displayName": "native + ASan/UBSan",
+      "description": "V0.1 T2：同一份代码开 -fsanitize=address,undefined，零报告才算通过（B4/B5）",
+      "inherits": "base",
+      "cacheVariables": {
+        "OS_TARGET": "native",
+        "BOARD": "host",
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "native-cov",
+      "displayName": "native + gcov",
+      "description": "V0.1 T2：覆盖率基线（--coverage -O0）。只统计，不设硬门禁（D3）",
+      "inherits": "base",
+      "cacheVariables": {
+        "OS_TARGET": "native",
+        "BOARD": "host",
+        "CMAKE_C_FLAGS": "--coverage -O0 -g",
+        "CMAKE_EXE_LINKER_FLAGS": "--coverage"
+      }
+    },
+    {
+      "name": "native-min",
+      "displayName": "native + min 组合（log + kv，只切组件）",
+      "description": "V0.4.1：只切换组件集合，用来验证\"裁掉的是可选项而不是隐式依赖\"——跑的是用例，不量体积。参数极值（log 环 / kv 槽）由 freertos-min 与 trim_matrix 档 5 覆盖：native 的 ELF 含 host libc/pthread，量体积无意义（07 §7.6.3）。",
+      "inherits": "native",
+      "cacheVariables": {
+        "EOS_COMPONENTS_FILE": "config/components-min.yaml"
+      }
+    },
+    {
+      "name": "freertos_posix",
+      "displayName": "freertos_posix (Linux host, 真实 FreeRTOS 内核)",
+      "description": "V0.1 T1：同一份内核 + 同一份 osal_port.c 跑在 Linux 主机上，出 ctest 可执行文件",
+      "inherits": "base",
+      "cacheVariables": {
+        "OS_TARGET": "freertos_posix",
+        "BOARD": "host"
+      }
+    },
+    {
+      "name": "freertos",
+      "displayName": "freertos (STM32F4, ARM cross)",
+      "description": "S2 起可用：需 third_party/freertos 与 cmake/toolchains/arm-none-eabi.cmake",
+      "inherits": "base",
+      "cacheVariables": {
+        "OS_TARGET": "freertos",
+        "BOARD": "stm32f4ve-devebox",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/arm-none-eabi.cmake"
+      }
+    },
+    {
+      "name": "freertos-min",
+      "displayName": "freertos + min 组合（裁剪终值：log 环 8 / kv 槽 4）",
+      "description": "V0.4.1：与 trim_matrix 档 5 完全对齐——组件集合 + 参数极值一起收口，量出来的才是\"裁剪终值\"。V0.3 报告的 45672 B 就是这个组合，原来 preset 只切组件，量出来与全量字节相同（gc-sections 让未引用组件从未进固件）。",
+      "inherits": "freertos",
+      "cacheVariables": {
+        "EOS_COMPONENTS_FILE": "config/components-min.yaml",
+        "EOS_HDF_CLASSES": "gpio,i2c",
+        "EOS_LOG_RING_DEPTH": "8",
+        "EOS_KV_MAX_ENTRIES": "4"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "native",
+      "configurePreset": "native"
+    },
+    {
+      "name": "native-asan",
+      "configurePreset": "native-asan"
+    },
+    {
+      "name": "native-cov",
+      "configurePreset": "native-cov"
+    },
+    {
+      "name": "native-min",
+      "configurePreset": "native-min"
+    },
+    {
+      "name": "freertos_posix",
+      "configurePreset": "freertos_posix"
+    },
+    {
+      "name": "freertos",
+      "configurePreset": "freertos"
+    },
+    {
+      "name": "freertos-min",
+      "configurePreset": "freertos-min"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "native",
+      "configurePreset": "native",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "native-asan",
+      "configurePreset": "native-asan",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+      }
+    },
+    {
+      "name": "freertos_posix",
+      "configurePreset": "freertos_posix",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "rtos_zephyr",
+  "subsystem": "kernel",
+  "version": "0.1.0",
+  "status": "stub",
+  "summary": "Zephyr 实现部件（接口对齐，V0.6 起冻结，不随主线演进）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_PREEMPT",
+      "OSAL_CAP_PRIO",
+      "OSAL_CAP_BLOCKING",
+      "OSAL_CAP_ISR_API",
+      "OSAL_CAP_TIMER",
+      "OSAL_CAP_STAT"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["kal/*.c"],
+  "include_dirs": ["."],
+
+  "budget": {
+    "flash_kb": 12,
+    "ram_kb": 1,
+    "threads": 0
+  },
+
+  "notes": [
+    "status: stub —— 只声明「接口已对齐」，不声明「已支持」（R8）",
+    "实测需要 Zephyr SDK 与 west，成本高；V0.5 只保证 KAL 契约有落点",
+    "zephyr/ 顶层目录是 SDK/工具链相关，不是本部件",
+    "V0.6 定位（D-V6-01）：冻结，不随 V0.6 演进。只保证能编译，不再追产品语义"
+  ]
+}

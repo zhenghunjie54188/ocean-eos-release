@@ -1,0 +1,38 @@
+{
+  "name": "driver_controller_stm32f4",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "STM32F4 控制器部件：只操作寄存器，实现 PAL 的 *_ll_ops_t",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["*.c"],
+  "include_dirs": [],
+
+  "budget": {
+    "flash_kb": 1.5,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "只在 OS_TARGET=freertos 时参与构建；host 目标用 driver_controller_host",
+    "「换 MCU 唯一要动的地方」：新增 GD32 就并列 controller/gd32/，框架零改动（G5）",
+    "允许忙等，不得调用任何可能阻塞的 OS API（PAL 约束 1）",
+    "不 include hdf_internal.h：只认 pal/include/driver_pal.h"
+  ]
+}

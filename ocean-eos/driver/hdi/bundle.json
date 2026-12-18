@@ -1,0 +1,49 @@
+{
+  "name": "driver_hdi",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "服务接口契约：每类外设一个 *_if.h，零 .c（对应 OH 的 drivers/interface）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [
+      "gpio",
+      "i2c",
+      "spi",
+      "uart",
+      "flash",
+      "pwm",
+      "adc",
+      "sensor",
+      "led",
+      "display"
+    ],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": [],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "只含头文件，不含任何 .c —— 接口与实现分目录，第三方才看得出哪部分是契约（D-V5-8）",
+    "ABI 数值集中在 version.h：R4 要求保留原 service_abi 数值，不许在驱动里写裸数字",
+    "不做 IDL / 代理桩 / 多版本并存：单地址空间、全量同编，IDL 编译器在这里只是负担",
+    "hdi 不得依赖 framework：设备句柄在 hdf_types.h 里是**不完整类型**"
+  ]
+}

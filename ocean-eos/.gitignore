@@ -1,0 +1,66 @@
+# ─── 构建产物（整体忽略，见 D7：产物统一在 build/）───
+build/
+cmake-build-*/
+out/
+
+# CMake / 编译数据库
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.cmake.stamp
+
+# ─── 生成物 ───
+# board/gen 由 tools/gen_board.py 生成（CMake 在 configure 阶段调用）。
+# 与 architecture/10-MVP实施计划.md §3 的"生成物入库便于 review"不一致，是有意为之：
+#   1. 同一份仓库要生成 host 与 stm32 两套，入库必然在切换 BOARD 时变脏
+#   2. 内容完全由 YAML 决定，review YAML 比 review C 更有效
+#   3. CI 每次 configure 重新生成，入库只会造成 diff 噪音
+board/gen/
+!board/gen/.gitkeep
+board/_selftest/
+
+# ─── 目标文件 / 镜像 ───
+*.o
+*.d
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+*.size
+
+# ─── 工具产物 ───
+.cache/
+.clangd/
+*.gcda
+*.gcno
+*.gcov
+coverage/
+build/doc/          # Doxygen 输出（若在 build/ 之外生成也一并忽略）
+html/
+latex/
+
+# ─── Python / 工具缓存 ───
+__pycache__/
+*.pyc
+
+# ─── 体积基线（本机数据，不入库）───
+# size_budget.py --update 写入，记录"本机 gcc / 本机平台"编出的 ELF 尺寸。
+# 与 build/size-history.csv 同为单机趋势数据：跨机器不可比（native ELF 只当
+# 趋势与上界，见 07 §7.6），入库只会让别人的体检冒出无意义的 WARN。
+tools/size_baseline.json
+
+# ─── 编辑器 / 系统 ───
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── 第三方（submodule 内容不入库，只留 gitlink）───
+# third_party/ 由 .gitmodules 管理，不要在此忽略，否则 submodule 无法记录
+.workbuddy/

@@ -1,0 +1,40 @@
+{
+  "name": "ota",
+  "subsystem": "update",
+  "version": "0.1.0",
+  "summary": "固件升级：A/B 双槽 + 试运行确认 + 重启自动回滚",
+  "layer": "component",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [
+      { "name": "storage.main", "iface_type": "flash", "optional": false }
+    ],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["src/*.c"],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 3,
+    "ram_kb": 1,
+    "threads": 0
+  },
+
+  "notes": [
+    "不 include fs.h / net.h：镜像由 ota_source_fn 回调提供，换传输方式不改本组件（规则 R2）",
+    "A/B 状态机：begin/write/finish 写非活动槽 = PENDING → boot 返回 TRIAL → confirm 转 CONFIRMED；试运行失败重启一次即回滚",
+    "分区偏移与 host flash / stm32 flash 分区表一致（槽 A 16K、槽 B 32K、元数据 48K）",
+    "体积实测（V0.3 交付报告）：静态 RAM 仅 80 B，成本在 FLASH 2.3 KB（纠正 V0.2 报告“5 KB 级 RAM”的估算）"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "set": "enhanced",
+  "label": "增强软件服务子系统集",
+  "required": false,
+  "stage": 3,
+  "macro": "EOS_SUB_ENHANCED",
+  "rationale": "可选能力；dist 需链路才有意义，gui 在 MCU 上最贵，均默认关闭。",
+  "budget": { "flash_kb": 40, "ram_kb": 20 },
+  "members": [
+    { "symbol": "SA_ID_FS",    "name": "fs",    "label": "文件子系统",       "desc": "只读 + 最简磨损均衡", "src": [] },
+    { "symbol": "SA_ID_KV",    "name": "kv",    "label": "键值存储子系统",   "desc": "弱类型 KV，单值上限受配置持久化约束", "src": [] },
+    { "symbol": "SA_ID_OTA",   "name": "ota",   "label": "升级子系统",       "desc": "分片校验与回滚", "src": [] },
+    { "symbol": "SA_ID_PROTO", "name": "proto", "label": "协议帧子系统",     "desc": "帧编解码与 CRC", "src": [] },
+    { "symbol": "SA_ID_GUI",   "name": "gui",   "label": "图形子系统",       "desc": "V0.8 做实：单缓冲 + 最小控件 → display HDI", "src": ["gui.c"] },
+    { "symbol": "SA_ID_AUDIO", "name": "audio", "label": "音频子系统",       "desc": "V0.8 新增：PCM 播放（+ 可选录音）→ audio HDI", "src": ["audio.c"] },
+    { "symbol": "SA_ID_DIST",  "name": "dist",  "label": "分布式子系统",     "desc": "软总线 + KV 同步 + 跨节点触发；内部三模块整体开关", "src": ["dist.c", "dist_link.c"] }
+  ]
+}

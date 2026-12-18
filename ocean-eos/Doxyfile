@@ -1,0 +1,72 @@
+# Doxyfile —— V0.1 T2 文档门禁（D2：0 warning 才算通过）
+#
+# 为什么是门禁而不是"有空再跑"：
+#   注释里的 @param 写错名字、\ref 指向不存在的符号，编译器一句话都不会说，
+#   但读文档的人会被误导。WARN_AS_ERROR=YES 把这类问题变成红灯。
+#
+# 刻意关掉的检查：
+#   WARN_IF_UNDOCUMENTED = NO  —— 不要求每个函数都有注释（那会逼出凑数注释）
+#   WARN_NO_PARAMDOC     = NO  —— 参数没写 @param 不算错
+# 只拦"写了但写错"，不拦"没写"。这条界线要守住，否则门禁会被人用 --no-verify 绕开。
+
+PROJECT_NAME           = "Ocean_eOS"
+PROJECT_NUMBER         = 0.1.0
+PROJECT_BRIEF          = "embedded OS framework (HDF-lite + OSAL)"
+
+OUTPUT_DIRECTORY       = build/doxygen
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+
+INPUT                  = kernel driver foundation framework components apps
+FILE_PATTERNS          = *.h *.c
+RECURSIVE              = YES
+EXCLUDE                = third_party board build
+EXCLUDE_PATTERNS       = */build/* third_party/*
+
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_PRIVATE        = NO
+JAVADOC_AUTOBRIEF      = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+TYPEDEF_HIDES_STRUCT   = NO
+MARKDOWN_SUPPORT       = YES
+SORT_MEMBER_DOCS       = NO
+SORT_BRIEF_DOCS        = NO
+SORT_BY_SCOPE_NAME     = NO
+
+# ── 门禁开关 ──
+QUIET                  = YES
+WARNINGS               = YES
+WARN_AS_ERROR          = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+HAVE_DOT               = NO
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+REFERENCED_BY_RELATION = NO
+REFERENCES_RELATION    = NO
+
+# ── 项目自定义命令（不能删）──
+#
+# @isr / @kind / @life 是本项目 HDI 契约里的三元标注（tools/check_hdi.py 的
+# ANNOT_RE 直接匹配这三个字面），不是 Doxygen 内置命令。WARN_AS_ERROR=YES 下
+# 遇到未知命令会直接 abort —— check_all 第 6 步就是这样被拦下的。
+#
+# 为什么不能改代码里的标注：改成 @note 就等于把 check_hdi 的契约检查废掉。
+# 只能在这里让 Doxygen 认识它们。
+#
+# 为什么用**无参**别名：带参数的写法 ALIASES += "isr{1}=..." 在部分 Doxygen
+# 版本上整条被静默忽略（不报配置错，只是不生效），@isr 仍算未知命令 —— 
+# 实测为此白跑了两轮。无参别名把后面的文字原样留在展开结果里，兼容性最好：
+#   @isr 禁止  →  @note ISR 约束: 禁止
+ALIASES += "isr=@note ISR 约束:"
+ALIASES += "kind=@note 接口类别:"
+ALIASES += "life=@note 生命周期:"

@@ -1,0 +1,49 @@
+{
+  "name": "fs",
+  "subsystem": "storage",
+  "version": "0.1.0",
+  "summary": "轻量文件系统：POSIX 风格子集 + 整镜像 A/B 双页，掉电不丢文件",
+  "layer": "component",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [
+      { "name": "storage.main", "iface_type": "flash", "optional": false }
+    ],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "FS_NAME_MAX":      { "type": "int", "default": 16,   "range": "8..32",
+                          "desc": "文件名上限（含结尾 0）" },
+    "FS_MAX_FILES":     { "type": "int", "default": 8,    "range": "2..32",
+                          "desc": "文件数上限" },
+    "FS_MAX_FILE_SIZE": { "type": "int", "default": 1024, "range": "128..2048",
+                          "desc": "单文件字节上限" },
+    "FS_MAX_FDS":       { "type": "int", "default": 4,    "range": "1..8",
+                          "desc": "同时打开的句柄数" }
+  },
+
+  "sources": ["src/*.c"],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 6,
+    "ram_kb": 6,
+    "threads": 0
+  },
+
+  "notes": [
+    "与 kv 不共用页：kv 占 page0/1，fs 占 page2/3；共用页会让两个组件的 commit 互相覆盖",
+    "整镜像当成一次事务：写另一页 → 回读校验 → 切换，代价是每次 commit 重写 4 KB",
+    "不适合大文件/频繁追加；那是真文件系统的活",
+    "体积实测（V0.3 交付报告）：RAM 5.3 KB / FLASH 5.6 KB"
+  ]
+}

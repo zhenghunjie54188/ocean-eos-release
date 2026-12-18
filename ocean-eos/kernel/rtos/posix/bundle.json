@@ -1,0 +1,44 @@
+{
+  "name": "rtos_posix",
+  "subsystem": "kernel",
+  "version": "0.2.0",
+  "summary": "posix 实现部件：pthread 版 KAL，标注为「主机测试替身，非产品路径」",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_PREEMPT",
+      "OSAL_CAP_BLOCKING",
+      "OSAL_CAP_TIMER",
+      "OSAL_CAP_STAT"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["kal/*.c"],
+  "include_dirs": ["."],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "对应 OS_TARGET=native。它在指令架构轴上是 arch/posix，在内核轴上是 rtos/posix",
+    "与 rtos/freertos/port/posix 不是一回事：那是 FreeRTOS 内核跑在 Linux 上的 port",
+    "没有 CAP_PRIO / CAP_ISR_API：pthread 没有真实优先级映射与 ISR 上下文（不假装有）",
+    "只支持 POSIX 主机（Linux/macOS）；Windows 请用 WSL 或虚机（端口里有 #error 挡着）",
+    "V0.6 定位（D-V6-01）：主机测试替身，非产品路径。ctest 依赖它必须留，但不追产品语义"
+  ]
+}

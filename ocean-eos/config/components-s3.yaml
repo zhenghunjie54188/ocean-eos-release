@@ -1,0 +1,11 @@
+# 组件选配清单 · 裁剪档 3：不要 fs / ota（V0.3 W2 档位表 / 07 §7.6.2）
+#
+# 档 3 = 档 2 的清单再去掉 fs / ota，保留 net。只给 trim_matrix.sh 用。
+
+target: trim-s3
+
+components:
+  kv:    { KV_MAX_ENTRIES: 16, KV_VAL_MAX: 32 }
+  log:   { LOG_RING_DEPTH: 32, LOG_MSG_MAX: 120 }
+  proto: { PROTO_FRAME_MAX_PAYLOAD: 64 }
+  net:   {}

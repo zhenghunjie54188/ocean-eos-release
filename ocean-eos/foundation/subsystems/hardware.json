@@ -1,0 +1,14 @@
+{
+  "set": "hardware",
+  "label": "硬件服务子系统集",
+  "required": false,
+  "stage": 2,
+  "macro": "EOS_SUB_HARDWARE",
+  "rationale": "依赖设备就绪；无热插拔（板级器件焊死，异常走 FAULT + restart）。",
+  "budget": { "flash_kb": 18, "ram_kb": 8 },
+  "members": [
+    { "symbol": "SA_ID_DEVMGR", "name": "devmgr", "label": "设备管理子系统", "desc": "启动期一次性枚举 + 状态 + 句柄获取", "src": ["devmgr.c", "devio.c"] },
+    { "symbol": "SA_ID_SENSOR", "name": "sensor", "label": "传感器子系统",   "desc": "V0.8 做实：周期采样 → 缓存最近值 → 变化/阈值通知（device 阶段）", "src": ["sensor.c"] },
+    { "symbol": "SA_ID_NET",    "name": "net",    "label": "网络子系统",     "desc": "极简 socket + DHCP", "src": ["net_abst.c"] }
+  ]
+}

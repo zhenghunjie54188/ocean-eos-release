@@ -1,0 +1,42 @@
+{
+  "name": "proto",
+  "subsystem": "utils",
+  "version": "0.1.0",
+  "summary": "帧封装、CRC16/CRC32、流式解析（纯函数，零依赖）",
+  "layer": "component",
+  "license": "Apache-2.0",
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+  "options": {
+    "PROTO_FRAME_MAX_PAYLOAD": {
+      "type": "int",
+      "default": 64,
+      "range": "8..512",
+      "desc": "单帧最大负载字节数；每增大 1 字节，RAM 中的 proto_frame_t 就多 1 字节"
+    }
+  },
+  "sources": [
+    "src/*.c"
+  ],
+  "include_dirs": [
+    "include"
+  ],
+  "budget": {
+    "flash_kb": 2,
+    "ram_kb": 0,
+    "threads": 0
+  },
+  "notes": [
+    "纯函数：无全局状态、无动态分配、无线程，天然可重入",
+    "不提供 JSON/MQTT/HTTP 解析，那些属于上层组件",
+    "CRC 用按位算法：代码几十字节，串口速率下不是瓶颈；若将来校验大块 Flash 再换查表版"
+  ]
+}

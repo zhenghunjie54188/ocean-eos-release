@@ -1,0 +1,63 @@
+#
+# two_node.resc.tmpl —— 两节点联调的 Renode 脚本模板（单实例、双机器）
+#
+# 由 tools/sim/run_two_node.sh 做占位符替换后写到 build/two-node/two_node.resc。
+#
+# 关键设计：两个节点放在**同一个 Renode 实例**里，用官方推荐的 CreateUARTHub
+# 把它们的 USART2 直连 —— 而不是起两个 Renode 进程再用 socket 桥。
+#
+# 为什么放弃 socket 桥方案：
+#   CreateServerSocketTerminal 的参数/版本差异大、报错信息含糊，两个进程还各跑
+#   一套仿真时间轴，时序不确定。CreateUARTHub 是官方 machine-to-machine 文档的
+#   标准做法：单进程、同一时间轴、事件顺序可复现，而且"一边 TX 另一边必收到"
+#   这句话是模型层保证的，不经过宿主机的 TCP 栈。
+#
+# 为什么每个节点还是单独 LoadELF：两个节点号（EOS_DIST_NODE_ID）不同，
+# 固件是两份。控制台 USART1 也各写各的文件，判读脚本要分别 grep。
+#
+# 为什么不用 $elf1=@... 这种变量，而是直接把 @路径 内联在命令里：
+#   Renode 的赋值语法是 `$var=@值`，那个 `@` 是"字面量/路径"标记。模板里保留
+#   `@ELF1@`、由 run_two_node.sh 把它换成 `@/绝对路径` 之后，内联写法天然正确；
+#   而写成先赋值再引用时，只要替换时漏掉 `@` 就会得到 `$elf1=/home/...`，
+#   Renode 只给一句 `Could not tokenize` 的 WARNING 就跳过该行继续跑，
+#   $elf1 为空 → LoadELF 失败 → 表现仍是"日志为空"，极难定位。
+#   少一层变量，少一个坑。
+
+# ── 节点 1 ──
+mach create "node1"
+mach set "node1"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus LoadELF @ELF1@
+sysbus.usart1 CreateFileBackend @UARTLOG1@
+showAnalyzer sysbus.usart1
+
+# ── 节点 2 ──
+mach create "node2"
+mach set "node2"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus LoadELF @ELF2@
+sysbus.usart1 CreateFileBackend @UARTLOG2@
+# ⚠ 这里**故意不调 showAnalyzer**。
+#
+# `--disable-gui` 下 analyzer 没有窗口可去，而它和 node1 的 analyzer 抢的是
+# 同一个"UART 观察点"概念。实测现象：两机同跑时 node2/uart.log 恒为 0 字节，
+# 但同一个 ELF 单机跑能完整输出到 `[dist] node=2 peer=1 链路就绪` ——
+# 也就是字节被某个观察者接走了，没落到文件后端。
+# node1 保留 analyzer 是因为它的日志要人眼确认；node2 只要文件。
+# 判读脚本读的是文件，不是 analyzer。
+
+# ── USART2 直连 ──
+# hub 创建时是暂停态，`start` 时随整个仿真一起启动。
+# 连接对象名必须与平台描述里的外设标签完全一致，写错一个字母就报"找不到连接点"。
+emulation CreateUARTHub "linkHub"
+mach set "node1"
+connector Connect sysbus.usart2 linkHub
+mach set "node2"
+connector Connect sysbus.usart2 linkHub
+
+logLevel 1
+start
+
+# 两个机器在同一时间轴上前进；跑够探针周期（2 s 一轮，20 s 能出好几次 RTT）
+sleep @SECS@
+quit

@@ -1,0 +1,55 @@
+{
+  "name": "foundation",
+  "subsystem": "foundation",
+  "version": "0.2.0",
+  "summary": "基础服务层：生命周期、任务预算、事件总线、服务总线、配置、设备/网络抽象、Ability 运行时",
+  "layer": "foundation",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": ["OSAL_CAP_BLOCKING", "OSAL_CAP_PREEMPT"]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "FND_TASK_MAX": { "type": "int", "default": 8, "range": "2..16",
+                      "desc": "静态线程池槽位；每槽 4 KB 栈，调大前先看 RAM 余量" }
+  },
+
+  "sources": ["src/*.c"],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 14,
+    "ram_kb": 32,
+    "threads": 2
+  },
+
+  "modules": [
+    { "name": "lifecycle",   "sources": ["src/lifecycle.c"],   "summary": "分层初始化：数字级别 + 同级按注册顺序" },
+    { "name": "task",        "sources": ["src/task.c"],        "summary": "统一线程池与栈预算，零动态分配" },
+    { "name": "event_bus",   "sources": ["src/event_bus.c"],   "summary": "发布订阅：静态订阅表 + 分发线程" },
+    { "name": "timer",       "sources": ["src/timer.c"],       "summary": "osal_timer 的静态封装，守住 R3" },
+    { "name": "config",      "sources": ["src/config.c"],      "summary": "类型化配置；落盘由组件经钩子注入" },
+    { "name": "cap",         "sources": ["src/cap.c"],         "summary": "能力查询：零状态映射，任何时机可调用" },
+    { "name": "devmgr",      "sources": ["src/devmgr.c"],      "summary": "设备路径 → 角色，上层只见不透明句柄" },
+    { "name": "devio",       "sources": ["src/devio.c"],       "summary": "HDF ops 薄封装，每次调用做类型/ABI 校验" },
+    { "name": "net_abst",    "sources": ["src/net_abst.c"],    "summary": "socket 抽象转发层，只持后端指针" },
+    { "name": "ability_mgr", "sources": ["src/ability_mgr.c"], "summary": "Ability 状态机：IDLE→CREATED→RUNNING→STOPPED/DESTROYED" },
+    { "name": "bringup",     "sources": ["src/bringup.c"],     "summary": "启动胶水：唯一同时碰 hdf 与 osal 的文件" }
+  ],
+
+  "notes": [
+    "这是“部件”而不是组件：位于 L3，允许依赖 hdf/osal，但不得被 hdf/osal 依赖",
+    "modules 只是把部件内部分块讲清楚，不参与组件闭包计算（构建仍按 sources 全收）",
+    "bringup.c 是 01 §1.2 明确允许的“包装位置”，apps/ 因此能做到零 hdf、零 osal、零 ifdef",
+    "RAM 的 32 KB 主要是线程栈池（8 × 4 KB BSS），不是 foundation 自身的数据结构"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "rtos_esp_idf",
+  "subsystem": "kernel",
+  "version": "0.1.0",
+  "summary": "ESP-IDF（ESP32-S3）KAL 实现部件：基于 IDF 内置 FreeRTOS 的 KAL 端口",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_PREEMPT",
+      "OSAL_CAP_PRIO",
+      "OSAL_CAP_BLOCKING",
+      "OSAL_CAP_ISR_API",
+      "OSAL_CAP_TIMER",
+      "OSAL_CAP_STAT"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["kal/*.c"],
+  "include_dirs": ["."],
+
+  "budget": {
+    "flash_kb": 12,
+    "ram_kb": 1,
+    "threads": 0
+  },
+
+  "notes": [
+    "与 rtos_freertos 同契约、不同宿主：FreeRTOS 内核与启动由 ESP-IDF 提供（不编 third_party/freertos）",
+    "三处差异：freertos/ 头前缀；osal_start 不启动调度器（app_main 已在调度器上）；不提供 idle/timer 静态内存钩子（IDF 自己提供）",
+    "组装入口在 esp32/（ESP-IDF 工程），OS_TARGET 不经过顶层 CMakeLists"
+  ]
+}

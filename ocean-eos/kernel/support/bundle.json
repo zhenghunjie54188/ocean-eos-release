@@ -1,0 +1,40 @@
+{
+  "name": "kernel_support",
+  "subsystem": "kernel",
+  "version": "0.1.0",
+  "summary": "支撑模块：断言策略/栈保护（security）+ 配置生成与校验入口（build-config）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "EOS_ASSERT_HALT": { "type": "bool", "default": true,
+                         "desc": "断言后停机；关掉只允许用在非安全关键路径" }
+  },
+
+  "sources": ["security/*.c"],
+  "include_dirs": ["security/include"],
+
+  "budget": {
+    "flash_kb": 0.5,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "OH 无对应目录，是本方案扩展（§4.1）；判据是「全层级通用但不属于任何层」",
+    "build-config 只有脚本入口，真实现在 tools/ —— 一处真值，不复制解析器",
+    "MPU 放 V0.6（Q-V5-1）：做多了会把 support/ 变成第二个 arch/"
+  ]
+}

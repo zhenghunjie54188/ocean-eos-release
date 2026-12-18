@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+eos —— OCEAN_eOS 统一入口（V0.9 / V9-39）
+
+子命令（立项报告 §10.1 / §5.4）：
+  eos trim    打开四页裁剪 TUI（仅 Ubuntu；Windows 暂不支持），保存 config/project.yaml
+  eos api     查询裁剪闭包驱动的 API 索引（build/gen/api_index.json）
+  eos build   按 config/project.yaml 生成声明并构建（native/freertos/freertos_posix/zephyr/esp32）
+  eos flash   烧录 ESP32-S3 并串口监视
+  eos accept  验收检查（--check 配置与清单 / --native 跑 native ctest / --flash 烧录）
+
+约定：所有路径相对仓库根（脚本自身定位），不依赖调用者当前目录。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent   # ocean-eos/
+sys.path.insert(0, str(ROOT / "tools"))
+
+from eoslib import api_index                                    # noqa: E402
+from eoslib import manifest as mf                               # noqa: E402
+from eoslib import project as projlib                           # noqa: E402
+from eoslib import version as verlib                            # noqa: E402
+
+
+def version_text() -> str:
+    """V0.9 / V9-18：版本单源 = 仓库根 VERSION（eoslib.version 读取）。"""
+    return verlib.read_version()
+
+
+def _rel(p: pathlib.Path) -> str:
+    try:
+        return pathlib.Path(p).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def _load(args) -> tuple[dict, pathlib.Path, bool]:
+    try:
+        return projlib.ensure_project(getattr(args, "config", None))
+    except SystemExit as e:
+        print(f"[eos] ✘ {e}", file=sys.stderr)
+        raise
+
+
+def _print_errs(errs: list, warns: list, prefix: str = "[eos]") -> None:
+    for e in errs:
+        print(f"{prefix} ✘ {e}", file=sys.stderr)
+    for w in warns:
+        print(f"{prefix} ⚠ {w}", file=sys.stderr)
+
+
+def cmd_trim(args) -> int:
+    from eoslib import tui
+    return tui.run(pathlib.Path(args.config) if args.config else None)
+
+
+def cmd_api(args) -> int:
+    try:
+        proj, path, existed = _load(args)
+    except SystemExit:
+        return 1
+    label = _rel(path)
+    index = api_index.build_index(proj, label)
+    out_path = api_index.write_index(index)
+    if args.json:
+        print(json.dumps(index, ensure_ascii=False, indent=1))
+        return 0
+    kw = " ".join(args.keyword).strip() if args.keyword else ""
+    if not kw:
+        print(api_index.format_groups(index))
+        print(f"\n（索引已写入 {_rel(out_path)}；配置文件 {label}"
+              f"{'' if existed else '（默认，未落盘）'}）")
+        return 0
+    hits = api_index.search(index, kw, only_available=args.available)
+    if not hits:
+        print(f"[eos api] 没有匹配 '{kw}' 的 API"
+              f"{'（当前 --available 只查可用）' if args.available else ''}。"
+              f"先 `eos api` 看分组摘要，或去掉 --available 再查。")
+        return 1
+    print(f"[eos api] '{kw}' 命中 {len(hits)} 条（项目 {label} · target={index['target']} · "
+          f"board={index['board']} · app={index['app']}）：\n")
+    for i, (h, f) in enumerate(hits[:args.limit]):
+        print(api_index.format_hit(h, f))
+        print()
+    if len(hits) > args.limit:
+        print(f"… 其余 {len(hits) - args.limit} 条未显示（--limit 调整）")
+    return 0
+
+
+def _run(cmd: list, cwd: pathlib.Path | None = None) -> int:
+    print("[eos] $ " + " ".join(str(c) for c in cmd))
+    return subprocess.call([str(c) for c in cmd], cwd=str(cwd or ROOT))
+
+
+def cmd_build(args) -> int:
+    try:
+        proj, path, existed = _load(args)
+    except SystemExit:
+        return 1
+    if not existed:
+        print("[eos build] 提示：config/project.yaml 不存在，按默认全量配置构建"
+              "（首次 `eos trim` 会自动生成）")
+    errs, warns = projlib.validate(proj)
+    _print_errs(errs, warns)
+    if errs:
+        print(f"[eos build] ✘ 配置校验失败（{len(errs)} 项），先 `eos trim` 修正", file=sys.stderr)
+        return 1
+    try:
+        files = projlib.generate(proj, conf_path=path)
+        index = api_index.build_index(proj, _rel(path))
+        api_index.write_index(index)
+    except SystemExit as e:
+        print(f"[eos build] ✘ {e}", file=sys.stderr)
+        return 1
+    print(f"[eos build] 已生成 {len(files)} 个构建声明（{_rel(files[0].parent)}）")
+
+    target = proj["target"]
+    if target == "esp32":
+        return _run(["bash", "tools/build_esp32.sh"])
+    if target == "zephyr":
+        return _run(["bash", "tools/zephyr_build.sh"])
+    build_dir = ROOT / "build" / target
+    cfg = ["cmake", "-S", str(ROOT), "-B", str(build_dir), "-G", "Ninja",
+           "-DCMAKE_BUILD_TYPE=Debug"] + projlib.cmake_cache_args(proj, path)
+    if target == "freertos":
+        cfg += ["-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm-none-eabi.cmake"]
+    rc = _run(cfg)
+    if rc != 0:
+        return rc
+    jobs = str(args.jobs or 4)
+    return _run(["cmake", "--build", str(build_dir), "-j", jobs])
+
+
+def cmd_flash(args) -> int:
+    return _run(["bash", "tools/flash_esp32.sh", args.port])
+
+
+def cmd_accept(args) -> int:
+    """使用者验收入口（V9-40）。--check 做配置/清单自检；--native 跑 native ctest；
+    --flash 烧录；都不给时只做 --check。
+    """
+    do_check = args.check or (not args.native and not args.flash)
+    rc = 0
+    if do_check:
+        try:
+            proj, path, existed = _load(args)
+        except SystemExit:
+            return 1
+        errs, warns = projlib.validate(proj)
+        _print_errs(errs, warns, "[eos accept]")
+        if errs:
+            rc = 1
+        else:
+            print(f"[eos accept] ✔ 配置校验通过：{_rel(path)}"
+                  f"（target={proj['target']} board={proj['board']} app={proj['app']}）")
+        # V0.9 / V9-19：发布包核对 MANIFEST（逐文件 sha256/size、无未登记文件、VERSION 一致）
+        pkg_root = verlib.REPO
+        if (pkg_root / mf.MANIFEST_NAME).is_file():
+            merrs, info = mf.verify_dir(pkg_root)
+            if merrs:
+                for e in merrs[:12]:
+                    print(f"[eos accept] ✘ 清单核对：{e}", file=sys.stderr)
+                rc = 1
+            else:
+                print(f"[eos accept] ✔ MANIFEST 核对通过：版本 {info.get('version')} · "
+                      f"{info.get('files')} 个文件 sha256 一致 · 无未登记文件")
+            for req in ("LICENSE", "NOTICE", "THIRD_PARTY.md"):
+                if not (pkg_root / req).is_file():
+                    print(f"[eos accept] ✘ 发布包缺 {req}", file=sys.stderr)
+                    rc = 1
+        else:
+            print("[eos accept] · 未发现 MANIFEST（开发仓；发布包由 tools/release.sh 生成）")
+    if args.native:
+        bdir = ROOT / "build" / "native"
+        if not (bdir / "CTestTestfile.cmake").is_file():
+            print("[eos accept] ✘ build/native 尚未构建：先 `./tools/eos build`", file=sys.stderr)
+            return 1
+        rc = _run(["ctest", "--test-dir", str(bdir), "--output-on-failure", "-E", "exam_"]) or rc
+    if args.flash:
+        rc = _run(["bash", "tools/flash_esp32.sh", args.port]) or rc
+    return rc
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="eos", description="OCEAN_eOS 统一入口：trim / api / build / flash / accept")
+    ap.add_argument("--version", action="version",
+                    version=f"ocean-eos {version_text()} (api {1})")
+    sub = ap.add_subparsers(dest="cmd")
+
+    p = sub.add_parser("trim", help="四页裁剪 TUI（仅 Ubuntu；Windows 暂不支持）")
+    p.add_argument("--config", help="project.yaml 路径（默认 config/project.yaml）")
+    p.set_defaults(func=cmd_trim)
+
+    p = sub.add_parser("api", help="查询 API 索引（按裁剪闭包只列可用）")
+    p.add_argument("keyword", nargs="*", help="关键字（函数名/说明/组）")
+    p.add_argument("--json", action="store_true", help="输出完整 api_index.json")
+    p.add_argument("--available", action="store_true", help="只列当前配置可用的 API")
+    p.add_argument("--limit", type=int, default=40)
+    p.add_argument("--config")
+    p.set_defaults(func=cmd_api)
+
+    p = sub.add_parser("build", help="按 config/project.yaml 生成声明并构建")
+    p.add_argument("--jobs", type=int, default=0)
+    p.add_argument("--config")
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("flash", help="烧录 ESP32-S3 并串口监视")
+    p.add_argument("--port", default="/dev/ttyUSB0")
+    p.set_defaults(func=cmd_flash)
+
+    p = sub.add_parser("accept", help="验收检查（--check / --native / --flash）")
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--native", action="store_true")
+    p.add_argument("--flash", action="store_true")
+    p.add_argument("--port", default="/dev/ttyUSB0")
+    p.add_argument("--config")
+    p.set_defaults(func=cmd_accept)
+
+    return ap
+
+
+def main() -> int:
+    ap = build_parser()
+    args = ap.parse_args()
+    if not getattr(args, "func", None):
+        ap.print_help()
+        return 2
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

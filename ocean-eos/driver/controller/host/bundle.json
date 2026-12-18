@@ -1,0 +1,38 @@
+{
+  "name": "driver_controller_host",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "PC 仿真控制器部件：内存寄存器模型，native 与 freertos_posix 的后端",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["*.c"],
+  "include_dirs": [],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "这不是「测试代码」：它是 native 目标下的**真实后端**（内存寄存器模型），断言由此能同时跑两种后端",
+    "上板时换成 controller/stm32f4；CPU 层不需要它 —— native 用标准 C",
+    "与 platform/mock 的分工：这里模拟寄存器，mock 注入总线级故障（NACK / 超时 / 短写）",
+    "V0.6：新增 host_flash_ll.c（D-V6-06），flash 的 PC 介质模型从 peripheral/storage 迁入"
+  ]
+}

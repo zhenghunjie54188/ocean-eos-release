@@ -1,0 +1,38 @@
+{
+  "name": "driver_controller_esp32s3",
+  "subsystem": "driver",
+  "version": "0.1.0",
+  "summary": "ESP32-S3 控制器部件：GPIO（经 ESP-IDF driver/gpio）实现 PAL 的 gpio_ll_ops_t",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["*.c"],
+  "include_dirs": [],
+
+  "budget": {
+    "flash_kb": 2,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "只在 ESP-IDF（ESP32-S3）工程里参与构建；host/stm32f4 目标不受影响",
+    "引脚编码沿用 hdf_types.h：(port << 8) | pin；ESP32 无端口，port=0、pin=GPIO 号",
+    "I2C/PWM/SPI/UART/ADC/Flash 的 LL 尚未提供：hdf_mcu_init 只绑 GPIO；用到其它类的设备表会被框架判 NOOPS/未绑定",
+    "不得 include hdf_internal.h：只认 pal/include/driver_pal.h"
+  ]
+}

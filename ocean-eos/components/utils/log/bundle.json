@@ -1,0 +1,51 @@
+{
+  "name": "log",
+  "subsystem": "utils",
+  "version": "0.1.0",
+  "summary": "分级日志：10 ms 超时投递 + 分级丢弃 + ERROR 同步旁路",
+  "layer": "component",
+  "license": "Apache-2.0",
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING"
+    ]
+  },
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+  "options": {
+    "LOG_RING_DEPTH": {
+      "type": "int",
+      "default": 32,
+      "range": "8..256",
+      "desc": "环形缓冲条数；每条约 128 B。512 条需 64 KB，本芯片上不可接受，故默认 32（约 4.3 KB）"
+    },
+    "LOG_MSG_MAX": {
+      "type": "int",
+      "default": 120,
+      "range": "32..200",
+      "desc": "单条正文上限（字节），超出截断而不是溢出"
+    }
+  },
+  "sources": [
+    "src/*.c"
+  ],
+  "include_dirs": [
+    "include"
+  ],
+  "budget": {
+    "flash_kb": 3,
+    "ram_kb": 5,
+    "threads": 1
+  },
+  "notes": [
+    "依赖 fnd_task_spawn 起输出线程，线程计入统一栈预算（owner = log）",
+    "后端由上层用 log_set_sink() 注入，本组件不依赖 UART / stdio",
+    "ERROR 在队列满时走同步直写，最多忙等 2 ms；连后端都没有才计入 fatal",
+    "与 10-MVP实施计划 §4.4.1 的偏差：缓冲从 512 条降为 32 条，理由见 options 说明"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "set": "core-base",
+  "label": "核心底座能力子系统集",
+  "required": true,
+  "stage": 1,
+  "macro": "EOS_SUB_CORE_BASE",
+  "rationale": "没有它，其余核心底座无法互相找到并通信。不可裁剪。",
+  "budget": { "flash_kb": 15, "ram_kb": 5 },
+  "members": [
+    { "symbol": "SA_ID_SAMGR", "name": "samgr", "label": "服务管理子系统", "desc": "注册 / 查找 / 状态 / 启动编排（V0.8 查找族拆到 samgr_lookup.c）", "src": ["samgr.c", "samgr_lookup.c", "svc_reg.c"] },
+    { "symbol": "SA_ID_IPC",   "name": "ipc",   "label": "通信子系统",     "desc": "本地调用 + 消息通道",         "src": ["ipc.c"] },
+    { "symbol": "SA_ID_BASE",  "name": "base",  "label": "公共基础子系统", "desc": "错误码 / 能力位 / 工具 / panic；task.c 也归这里 —— 起线程是组件层（log 的排空线程）的硬前提，放进可裁集会逼着「裁任何东西都要连带裁组件」，那样的裁剪在真实产品上不可用", "src": ["cap.c", "task.c"] }
+  ],
+  "always": {
+    "why": "属核心底座但不占用 SA ID 的胶水文件：启动流程、生命周期表、应用模型。它们不提供对外服务接口，不参与 SAMGR 注册，因此没有 symbol。",
+    "src": ["bringup.c", "lifecycle.c", "ability_mgr.c", "app_model.c"]
+  }
+}

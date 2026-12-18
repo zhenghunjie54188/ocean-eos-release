@@ -1,0 +1,17 @@
+# 有意移除的公开接口（check_api_parity.py 会跳过这些符号）
+#
+# 格式：一行一个，`符号  理由`（理由必填 —— 半年后回来看，理由比符号本身重要）
+#
+# 例：
+#   hdf_legacy_foo  V0.6 起由 hdf_bar 取代，已无调用方（迁移见 01 §1.1）
+
+# ── V0.7 兼容层下架（2026-12-12，见变更单 V0.7.0.2 §1）──
+# 整组一起删：fnd_service.h + service_bus.c 是 V0.7.0 的过渡层，语义已被
+# samgr_* 完全覆盖。调用点（4 个测试 + bringup.c）已改为直调 samgr_*。
+fnd_service_desc_t   兼容层下架：改用 samgr_sa_desc_t（abi_ver 无对应字段，双键由 iface_type 保留）
+fnd_service_register 兼容层下架：改用 samgr_register_ready（无生命周期服务）或 samgr_register + SA_F_AUTO（需编排）
+fnd_service_get      兼容层下架：改用 samgr_get_by_name（按名+类型）或 samgr_get（按 ID，主路径）
+fnd_service_wait     兼容层下架：改用 samgr_wait_by_name
+fnd_service_count    兼容层下架：改用 samgr_count（自 V0.7.0 起两者本就同源）
+fnd_service_capacity 兼容层下架：改用 samgr_capacity
+fnd_service_reset    兼容层下架：改用 samgr_reset（仅单测使用）

@@ -1,0 +1,42 @@
+{
+  "name": "kal",
+  "subsystem": "kernel",
+  "version": "0.2.0",
+  "summary": "内核抽象层契约：5 个能力域头，零实现（实现分散在 rtos/<os>/kal/）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "OSAL_PRIO_MAX": { "type": "int", "default": 16, "range": "4..32",
+                       "desc": "优先级档数；优先级 0 = 最低（C1）" }
+  },
+
+  "sources": [],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "本部件零 .c：它是契约，不是实现（D-V5-15）。sources 为空是设计，不是漏配",
+    "5 个头 = 5 个能力域：caps / thread / sync / ipc / time；kal.h 是统一入口",
+    "符号名保持 osal_*（D-V5-24）：改名只带来链接风险，不带来能力",
+    "osal.h / osal_err.h 是兼容别名，旧 include 字面量不必改（R1）",
+    "接口是否漂移由 tools/check_kal_abi.py 比对，语义由 tests/osal_conformance 逐个目标验"
+  ]
+}

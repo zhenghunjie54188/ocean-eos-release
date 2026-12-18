@@ -1,0 +1,39 @@
+#
+# eos.resc —— Renode 启动脚本（在 ocean-eos/ 根目录执行）
+#
+#   renode -e "include @tools/sim/eos.resc"
+#
+# 或先起交互 shell，再 include：
+#   renode
+#   (monitor) include @tools/sim/eos.resc
+#
+# $elf 默认指默认构建产物；run_renode.sh 用**位置参数**把本文件传给 renode
+# （README 标准用法：renode [flags] [file]），比 -e "include @..." 可靠 ——
+# 实测 -e 在非 TTY（管道）下不执行，且 -e 官方语义是"在脚本之后执行"，不能用来预设 $elf。
+# 若要换 ELF，run_renode.sh 会生成一份临时 resc 覆盖下面这行（相对脚本所在目录 cd 到 ROOT）。
+$elf=@build/freertos/eos_app.elf
+
+# UART 输出落盘路径。headless（--disable-gui）下 showAnalyzer 只服务 GUI，
+# 控制台拿不到任何 UART 字节 —— 固件照跑，但外部看起来像"卡住"。
+# 必须用 CreateFileBackend 把 USART1 的字节显式写文件，run_renode.sh 再从该文件断言。
+$uartlog=@/tmp/eos_renode_uart.log
+
+mach create "eos"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus LoadELF $elf
+
+sysbus.usart1 CreateFileBackend $uartlog
+showAnalyzer sysbus.usart1
+
+# stm32f4_discovery-kit 对部分外设寄存器未建模，固件一写就刷 warning，每条都要
+# 格式化+IO，在 Renode（本就比 QEMU 慢一个量级）上是显著的额外开销。
+# headless 断言只读 FileBackend 的串口流，Renode 自身日志一概不要，压到 None。
+logLevel 1
+start
+
+# 跑 5 秒后主动退出。固件从复位到打印 [boot] 是毫秒级，5 秒留足余量。
+# 不退出的话 monitor 会停在 (eos) 提示符等命令，只能靠外层 timeout 收走 ——
+# 退出码 124、日志多一段空转，「看起来卡住」的假象有一半来自这里。
+# 用 sleep 而不是 emulation RunFor：后者依赖 emulation 对象已就绪，多一层时序耦合。
+sleep 5
+quit

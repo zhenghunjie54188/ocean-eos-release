@@ -1,0 +1,38 @@
+{
+  "name": "driver_controller_<soc>",
+  "subsystem": "driver",
+  "version": "0.6.0",
+  "summary": "<soc> 控制器部件：为 <soc> 实现 7 组 *_ll_ops_t 中的若干组（寄存器操作，无业务语义）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["*.c"],
+  "include_dirs": [],
+
+  "budget": {
+    "flash_kb": 2,
+    "ram_kb": 0.1,
+    "threads": 0
+  },
+
+  "notes": [
+    "复制本文件为 controller/<soc>/bundle.json，把 <soc> 换成芯片名",
+    "只实现你用到的外设 LL；未实现的外设不进 sources，别放空桩充数",
+    "每实现一个 LL，对应写一份 tests/driver/test_<x>_ll.c 一致性断言",
+    "范本：controller/stm32f4/stm32f4_gpio_ll.c（132 行，含回读自检）"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "rtos_freertos",
+  "subsystem": "kernel",
+  "version": "0.2.0",
+  "summary": "FreeRTOS 的实现部件：KAL 实现 + port（arm / posix）+ 配置；内核源码在 third_party",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_PREEMPT",
+      "OSAL_CAP_PRIO",
+      "OSAL_CAP_BLOCKING",
+      "OSAL_CAP_ISR_API",
+      "OSAL_CAP_TIMER",
+      "OSAL_CAP_STAT"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["kal/*.c", "port/<port_dir>/*.c"],
+  "include_dirs": ["."],
+
+  "budget": {
+    "flash_kb": 12,
+    "ram_kb": 1,
+    "threads": 0
+  },
+
+  "notes": [
+    "内核源码留 third_party/freertos/FreeRTOS-Kernel（D-V5-5）：本目录只放 wrapper + 配置 + port",
+    "port/arm 与 port/posix 的区别：前者跑在芯片上，后者把同一份 KAL 实现跑在 Linux 上（freertos_posix 目标）",
+    "R3：不许把 third_party 里的内核源码拷进本目录 —— 升级会变成两份要同步的代码",
+    "V0.5 的 KAL 实现是单 TU（kal/kal_port.c）；5 文件拆分留 V0.6（Q-V5-5）"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "net",
+  "subsystem": "communication",
+  "version": "0.1.0",
+  "summary": "网络：拉起 lwIP 并把 socket 能力适配成 fnd_net 后端",
+  "layer": "component",
+  "license": "Apache-2.0",
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING",
+      "OSAL_CAP_PREEMPT"
+    ]
+  },
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+  "options": {},
+  "sources": [
+    "src/*.c"
+  ],
+  "include_dirs": [
+    "include"
+  ],
+  "budget": {
+    "flash_kb": 78,
+    "ram_kb": 20,
+    "threads": 1
+  },
+  "notes": [
+    "本组件是 lwIP 的唯一入口：协议栈源码与 sys_arch/net_lwip 适配层编进同一个静态库 eos_lwip",
+    "分开编会形成双向依赖（sys_arch.o 提供 lwip 需要的 sys_thread_new，net_lwip.o 又调 lwip_*），静态库每边只扫一遍，必有一侧解析不到",
+    "上层（app / ota / 未来的 mqtt）只认 fnd_net_*，不认 lwIP 也不认 net.h",
+    "不含 DHCP / DNS / TLS / 多网卡 / IPv6（V0.2 立项报告 §3 不目标）",
+    "体积实测（V0.3 交付报告）：bss 19.6 KB / flash 76.3 KB（含 lwIP 栈）；池档 small 可再省 5.2 KB"
+  ]
+}

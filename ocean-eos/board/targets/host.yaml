@@ -1,0 +1,57 @@
+# host（PC）目标：用内存版 GPIO 控制器跑通整条链路，不需要板子。
+# 生成：python tools/gen_board.py --board host
+board: host
+mcu: host
+
+pin_aliases:
+  LED_RUN: PE0
+  LED_ALT: PE1
+
+devices:
+  - path: "/dev/gpio/led_run"
+    driver: gpio_pin
+    role: "led.run"
+    level: 1
+    cfg:
+      pin: LED_RUN
+      mode: out
+      pull: none
+
+  - path: "/dev/gpio/led_alt"
+    driver: gpio_pin
+    role: "led.alt"
+    level: 1
+    cfg:
+      pin: LED_ALT
+      mode: out
+      pull: none
+
+  # ── I2C 控制器（level 1）──
+  - path: "/dev/i2c0"
+    driver: i2c_bus
+    role: "i2c.main"
+    level: 1
+    cfg:
+      speed_hz: 400000
+
+  # ── 存储层（level 2）：kv 组件按角色 storage.main 取它 ──
+  - path: "/dev/flash0"
+    driver: flash
+    role: "storage.main"
+    level: 2
+
+  - path: "/dev/led/run"
+    driver: gpio_led
+    role: "led.status"
+    level: 3
+    cfg:
+      gpio_role: "led.run"
+      active_low: 0
+
+  - path: "/dev/led/alt"
+    driver: gpio_led
+    role: "led.alt_status"
+    level: 3
+    cfg:
+      gpio_role: "led.alt"
+      active_low: 1

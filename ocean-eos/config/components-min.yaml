@@ -1,0 +1,15 @@
+# 组件选配清单 · min 组合（log + kv，D-V3-3）
+#
+# 用途：门禁第 7 步（native-min / freertos-min）与裁剪终值的候选组合。
+# 为什么单独一份而不是在 components.yaml 里写开关：
+#   选配是“选哪些组件”，参数是“选了之后配多大”。前者换清单，后者用 -D 覆盖缓存变量，
+#   两类东西混在一个文件里，读的人迟早分不清哪个是裁剪、哪个是调参。
+#
+# 依赖闭包会自动带上：log 依赖 fnd_task（不是组件），kv 依赖 storage.main 角色。
+# 因此这份清单在 host 板上可构建可跑；stm32 板没有 flash 驱动，kv 只编译不运行。
+
+target: min
+
+components:
+  kv:  { KV_MAX_ENTRIES: 16, KV_VAL_MAX: 32 }
+  log: { LOG_RING_DEPTH: 32, LOG_MSG_MAX: 120 }

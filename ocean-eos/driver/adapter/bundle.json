@@ -1,0 +1,55 @@
+{
+  "name": "driver_adapter",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "适配层：驱动侧 OSAL（双后端）+ 平台驱动框架（7 类控制器事务语义 + 总线对象池）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "EOS_DRV_OSAL_BACKEND": {
+      "type": "enum",
+      "default": "auto",
+      "range": "auto|native|kal",
+      "desc": "auto = 有原生后端就用原生（freertos/zephyr/posix），否则转发 KAL"
+    }
+  },
+
+  "sources": [
+    "osal/*.c",
+    "osal/<backend>/*.c",
+    "platform/*.c",
+    "platform/mock/*.c"
+  ],
+  "include_dirs": [
+    "osal/include"
+  ],
+
+  "budget": {
+    "flash_kb": 6,
+    "ram_kb": 2,
+    "threads": 0
+  },
+
+  "notes": [
+    "双后端是本部件唯一的复杂度来源（D-V5-18）：native 直调原生 API 为默认，kal 转发内核侧 KAL 兜底",
+    "两条后端只允许出现在 osal/ 下：hdi/、framework/、controller/、peripheral/ 都不许 include RTOS 头",
+    "platform/mock 只在 host 目标编译（测试支撑，不进固件）",
+    "kal 后端是头文件内联（drv_osal.h 的 DRV_OSAL_BACKEND_KAL 段），没有 .c —— 纯转发层不占固件体积",
+    "架构相关能力（关中断、周期计数）仍在 kernel/arch，不在本部件"
+  ]
+}

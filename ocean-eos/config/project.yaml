@@ -1,0 +1,50 @@
+# config/project.yaml —— OCEAN_eOS 唯一选配载体（V0.9）
+#
+# 字段：target 构建目标 / board 板级 / rtos RTOS 实现（由 target 决定，写错即校验失败）
+#       members 集内成员级选择（缺省=该集全选；core-base 成员不可裁）
+#       subsystems 子系统集（core-base 不可裁）/ components 组件 / app 应用入口
+# 生成：tools/eos trim（TUI）。规则真值在 tools/eoslib（与 resolve_*/gen_board 同源）。
+# 旧 config/components-*.yaml 保留兼容读取（resolve_components.py --config）。
+schema: 1
+target: native
+board: host
+rtos: posix
+
+subsystems:
+  - core-base
+  - runtime
+  - hardware
+  - enhanced
+
+members:
+  core-base:
+    - samgr
+    - ipc
+    - base
+  runtime:
+    - runtime
+    - log
+    - config
+    - event
+  hardware:
+    - devmgr
+    - sensor
+    - net
+  enhanced:
+    - fs
+    - kv
+    - ota
+    - proto
+    - gui
+    - audio
+    - dist
+
+components:
+  fs: {}
+  kv: {}
+  log: {}
+  net: {}
+  ota: {}
+  proto: {}
+
+app: demo

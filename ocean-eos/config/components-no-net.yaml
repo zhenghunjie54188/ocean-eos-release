@@ -1,0 +1,14 @@
+# 组件选配清单 · 裁剪档 2：不要 net（V0.3 W2 档位表 / 07 §7.6.2）
+#
+# 只给 tools/trim_matrix.sh 与 examine 用，不是产品清单。
+# 档位是累积的：档 2 = 档 1（EOS_LWIP_POOL=small）+ 本清单。
+# net 不在清单里 → lwIP 协议栈与适配层都不进构建（V0.4 W2 起由闭包判定）。
+
+target: trim-s2
+
+components:
+  fs:    {}
+  kv:    { KV_MAX_ENTRIES: 16, KV_VAL_MAX: 32 }
+  log:   { LOG_RING_DEPTH: 32, LOG_MSG_MAX: 120 }
+  proto: { PROTO_FRAME_MAX_PAYLOAD: 64 }
+  ota:   {}

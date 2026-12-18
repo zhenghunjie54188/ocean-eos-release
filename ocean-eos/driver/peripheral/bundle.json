@@ -1,0 +1,44 @@
+{
+  "name": "driver_peripheral",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "器件驱动部件：LED / SHT30，挂在服务契约上，不认识 MCU",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [
+      "i2c",
+      "gpio"
+    ],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [
+      "led",
+      "sensor",
+      "flash"
+    ],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": ["**/*.c"],
+  "include_dirs": [],
+
+  "budget": {
+    "flash_kb": 2,
+    "ram_kb": 0.3,
+    "threads": 0
+  },
+
+  "notes": [
+    "加一个器件只动本部件：写一个 .c + 一行 board yaml，框架与 controller 都不动（G6）",
+    "OH 按外设类拆成 display/input/camera 多个部件；我们规模小，先合成一个，器件多了再拆（D-V5-21）",
+    "V0.6：host_flash 已迁到 controller/host/host_flash_ll.c（D-V6-06，flash 归位四层），本部件不再含 flash"
+  ]
+}

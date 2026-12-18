@@ -1,0 +1,38 @@
+{
+  "name": "driver_pal",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "芯片抽象契约：7 组 *_ll_ops_t + hdf_mcu_init（对应 OH 的 platform 驱动接口）",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {},
+
+  "sources": [],
+  "include_dirs": ["include"],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "只有头文件：契约不该有实现，实现属于 controller/<soc>/",
+    "契约三条：允许忙等、不得分配内存、出错返回 HDF_E_*（不要裸 errno）",
+    "改 *_ll_ops_t 签名 = 改契约：要同步改全部 controller，因此这里改动必须走评审",
+    "V0.6：flash 归位四层，补第 7 组 flash_ll_ops_t（D-V6-06）"
+  ]
+}

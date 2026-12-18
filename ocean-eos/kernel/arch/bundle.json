@@ -1,0 +1,44 @@
+{
+  "name": "kernel_arch",
+  "subsystem": "kernel",
+  "version": "0.1.0",
+  "summary": "指令架构适配（cortex-m4 / cortex-m33 / riscv / posix / xtensa）：中断/屏障 + 原子 + 位操作 + 周期计数",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": []
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "ARCH_ISA": { "type": "enum", "default": "posix",
+                  "range": "cortex-m4|cortex-m33|riscv|posix",
+                  "desc": "随 OS_TARGET 选择，不新增第二个开关" }
+  },
+
+  "sources": [],
+  "include_dirs": ["<isa>/include"],
+
+  "budget": {
+    "flash_kb": 0,
+    "ram_kb": 0,
+    "threads": 0
+  },
+
+  "notes": [
+    "arch 是**指令架构**不是芯片（D-V5-22）：换同架构的 MCU 不该动这里",
+    "芯片的启动/时钟/链接脚本在 board/mcu/<mcu>/；外设寄存器在 driver/controller/",
+    "每个 ISA 提供 4 个头：arch_cpup.h（周期计数）+ arch_irq.h（中断屏蔽/上下文判断/屏障）+ arch_atomic.h + arch_bits.h",
+    "cortex-m4 与 posix 可用；cortex-m33 代码同构但 TrustZone 语义未验；riscv 的 M 态关中断已按 Privileged Spec 实现（csrr/csrci mstatus），但**未在 riscv 工具链/硬件上实测**（无 riscv 目标，见 arch_irq.h 顶部标注）",
+    "被 ext/cpup、support/security 引用；arch 不得反向引用 driver/",
+    "V0.6 W2：补 arch_atomic.h（__atomic 内建）+ arch_bits.h（clz/ctz），四个 ISA 符号齐平（V6-3）"
+  ]
+}

@@ -1,0 +1,21 @@
+OCEAN_eOS
+Copyright (c) 2026 OCEAN_eOS project owner and contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components bundled in this repository:
+  * FreeRTOS-Kernel V11.3.0 — MIT License
+    Path: ocean-eos/third_party/freertos/FreeRTOS-Kernel/LICENSE.md (retained, unmodified)
+  * lwIP 2.2.0 — BSD-3-Clause License
+    Path: ocean-eos/third_party/lwip/COPYING (retained, unmodified)
+
+Toolchains and SDKs NOT distributed with this repository:
+  * ESP-IDF (Apache-2.0) — installed separately by tools/setup_esp32.sh
+  * arm-none-eabi-gcc (GPL with runtime exception) — host toolchain, installed separately
+
+See THIRD_PARTY.md for the full third-party inventory and
+docs/output/standards/06-第三方许可证.md for the license policy and compliance statement.
+
+AI-assisted contributions: copyright in AI-assisted code generated for this project
+belongs to the project owner/contributors; contributors must not paste code of
+unknown origin or GPL/AGPL-licensed snippets (see 06-第三方许可证.md §5).

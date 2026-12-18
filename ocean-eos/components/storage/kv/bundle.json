@@ -1,0 +1,63 @@
+{
+  "name": "kv",
+  "subsystem": "storage",
+  "version": "0.1.0",
+  "summary": "键值存储：双页 A/B + CRC，掉电不丢配置",
+  "layer": "component",
+  "license": "Apache-2.0",
+  "requires": {
+    "components": [],
+    "services": [
+      {
+        "name": "storage.main",
+        "iface_type": "flash",
+        "optional": false
+      }
+    ],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING"
+    ]
+  },
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+  "options": {
+    "KV_MAX_ENTRIES": {
+      "type": "int",
+      "default": 16,
+      "range": "4..64",
+      "desc": "条目上限；每条含 key(16)+val(32)，约 50 B"
+    },
+    "KV_KEY_MAX": {
+      "type": "int",
+      "default": 16,
+      "range": "8..32",
+      "desc": "键长上限（含结尾 0）"
+    },
+    "KV_VAL_MAX": {
+      "type": "int",
+      "default": 32,
+      "range": "8..128",
+      "desc": "值长上限；字符串超出直接拒绝，不静默截断"
+    }
+  },
+  "sources": [
+    "src/*.c"
+  ],
+  "include_dirs": [
+    "include"
+  ],
+  "budget": {
+    "flash_kb": 3,
+    "ram_kb": 3,
+    "threads": 0
+  },
+  "notes": [
+    "双页 A/B：写入永远写另一页，成功后才切换，任何时刻至少一页完整",
+    "写入顺序 = 擦除 → 写条目 → 写头部 → 回读校验，任一步掉电都不破坏旧页",
+    "不做磨损均衡：配置写入频率低（几十次/天），4 KB 页寿命足够；OTA 频繁写场景另议",
+    "后端通过 HDF 角色 storage.main 获取，本组件不认识任何 MCU"
+  ]
+}

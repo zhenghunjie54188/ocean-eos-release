@@ -1,0 +1,45 @@
+{
+  "name": "kernel_components",
+  "subsystem": "kernel",
+  "version": "0.2.0",
+  "summary": "可裁扩展（对应 OH 的 components/）：diag / trace / cpup / backtrace",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "EOS_TRACE_RING_BYTES": { "type": "int", "default": 2048, "range": "256..8192",
+                              "desc": "事件环字节数；16 B 一条，2048 = 128 条（须 16 对齐且条数为 2 的幂，trace.h 编译期强制）" },
+    "EOS_DIAG_BT_MAX": { "type": "int", "default": 8, "range": "0..16",
+                         "desc": "故障现场保留的栈帧数" }
+  },
+
+  "sources": ["diag/*.c", "trace/*.c", "cpup/*.c", "backtrace/*.c"],
+  "include_dirs": ["diag/include", "trace/include", "cpup/include", "backtrace/include"],
+
+  "budget": {
+    "flash_kb": 3,
+    "ram_kb": 2.5,
+    "threads": 0
+  },
+
+  "notes": [
+    "入选标准：不依赖任何 L4 组件，且能整体裁掉（D-V5-6）。shell 依赖 log/kv，故不放进内核组件",
+    "不叫 components：顶层已有 L4 的 components/，重名会让 include 与讨论都含混（D-V5-23）",
+    "禁止反向依赖：kernel/components 不得 include driver/ 或 drv_osal.h",
+    "ram 2.5 KB 里 2 KB 是 trace 环；裁掉 trace 只省这 2 KB，diag 保留"
+  ]
+}

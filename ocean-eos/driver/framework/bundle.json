@@ -1,0 +1,71 @@
+{
+  "name": "driver_framework",
+  "subsystem": "driver",
+  "version": "0.5.0",
+  "summary": "驱动框架部件：设备模型 / 驱动生命周期 / Host / manager / 服务 / 配置校验",
+  "layer": "kernel",
+  "license": "Apache-2.0",
+
+  "requires": {
+    "components": [],
+    "services": [],
+    "osal_caps": [
+      "OSAL_CAP_BLOCKING"
+    ]
+  },
+
+  "provides": {
+    "services": [],
+    "events_publish": [],
+    "events_subscribe": []
+  },
+
+  "options": {
+    "HDF_MAX_DRIVERS": {
+      "type": "int",
+      "default": 32,
+      "range": "8..64",
+      "desc": "驱动注册表容量；满了返回 HDF_E_NOMEM，不静默丢弃"
+    },
+    "HDF_MAX_DEVICES": {
+      "type": "int",
+      "default": 32,
+      "range": "8..64",
+      "desc": "设备对象池容量（静态池，运行期零 malloc，H2）"
+    },
+    "HDF_MAX_HOSTS": {
+      "type": "int",
+      "default": 8,
+      "range": "2..16",
+      "desc": "逻辑 Host 上限；一类控制器一个 host"
+    }
+  },
+
+  "sources": [
+    "core/device/*.c",
+    "core/driver/*.c",
+    "core/host/*.c",
+    "core/manager/*.c",
+    "core/service/*.c",
+    "core/config/*.c",
+    "utils/*.c"
+  ],
+  "include_dirs": [
+    "include",
+    "core"
+  ],
+
+  "budget": {
+    "flash_kb": 7,
+    "ram_kb": 3,
+    "threads": 0
+  },
+
+  "notes": [
+    "按 OH 的 HDF 框架定义组织（D-V5-20）：core/{device,driver,host,manager,service,config} 六个模块",
+    "只有本部件认识 device/service/host；controller 与 peripheral 都不碰注册表",
+    "框架不得 include 任何 RTOS 头：OS 能力一律经 adapter/osal 的 drv_osal.h（H1）",
+    "core/config 不做 YAML 解析：配置装载在生成期完成，这里只做跨条目校验",
+    "utils 目前只有 log.c：链表/字符串/环形缓冲等通用小件等到有真实调用方再加 —— 先写没人用的工具，只会多一份要维护的死代码"
+  ]
+}
