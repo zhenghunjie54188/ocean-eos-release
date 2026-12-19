@@ -81,3 +81,8 @@ OCEAN_eOS 把这些做成框架底座，使用者只需要写两类代码：
 
 项目代码：Apache-2.0（[LICENSE](LICENSE)）；第三方与版权声明见 [NOTICE](NOTICE)、[THIRD_PARTY.md](THIRD_PARTY.md)
 完整口径：[docs/output/standards/06-第三方许可证.md](docs/output/standards/06-第三方许可证.md)
+
+## 8.联系方式
+
+邮箱：2304824113@qq.com
+欢迎各位提出宝贵意见！
